@@ -4,32 +4,14 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'main',
+                git branch: 'master',
                     url: 'https://github.com/vamshi-1216/sample_hospital.git'
             }
         }
 
-        stage('Install Dependencies') {
+        stage('Deploy CarePoint') {
             steps {
-                sh 'npm install'
-            }
-        }
-
-        stage('Build Frontend') {
-            steps {
-                sh 'npm run build'
-            }
-        }
-
-        stage('Deploy Frontend') {
-            steps {
-                sh 'sudo systemctl reload nginx'
-            }
-        }
-
-        stage('Restart Backend') {
-            steps {
-                sh 'sudo systemctl restart carepoint'
+                sh 'sudo /usr/local/bin/deploy-carepoint'
             }
         }
     }
