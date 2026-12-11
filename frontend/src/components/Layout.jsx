@@ -6,8 +6,8 @@ import Button from "./Button.jsx";
 
 function Brand({ footer = false }) {
   return (
-    <Link to="/" className="inline-flex items-center gap-2.5 font-display text-xl font-extrabold tracking-tight text-navy">
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-500 text-base text-white" aria-hidden="true">✚</span>
+    <Link to="/" className="inline-flex items-center gap-2.5 font-display text-xl font-extrabold tracking-tight text-black">
+      <span className="grid h-8 w-8 place-items-center rounded-lg bg-black text-base text-white" aria-hidden="true">✚</span>
       carepoint
       {footer && <span className="sr-only"> home</span>}
     </Link>
