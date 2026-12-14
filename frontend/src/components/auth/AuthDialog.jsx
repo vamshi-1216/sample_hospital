@@ -34,7 +34,10 @@ export default function AuthDialog({ mode, destination, onClose, onSuccess }) {
         body: JSON.stringify(payload),
       });
       onSuccess(user);
-      if (destination) navigate(destination);
+      if (destination) {
+        const { pathname, search, hash, state, replace } = destination;
+        navigate({ pathname, search, hash }, { state, replace });
+      }
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -44,14 +47,14 @@ export default function AuthDialog({ mode, destination, onClose, onSuccess }) {
 
   return (
     <div
-      className="fixed inset-0 z-40 grid place-items-center bg-slate-950/45 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-slate-950/45 p-4 backdrop-blur-sm"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <section
-        className="relative w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl sm:p-9"
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-7 shadow-2xl sm:p-9"
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-title"

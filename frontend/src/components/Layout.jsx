@@ -34,9 +34,19 @@ function Header() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex h-[68px] items-center justify-between sm:h-[72px]">
           <Brand />
-          <nav className="hidden items-center gap-8 text-sm font-semibold text-slate-600 sm:flex" aria-label="Main navigation">
-            <NavLink to="/doctors" className={({ isActive }) => isActive ? "text-brand-600" : "hover:text-brand-600"}>Find a doctor</NavLink>
-            {user && <NavLink to="/appointments" className={({ isActive }) => isActive ? "text-brand-600" : "hover:text-brand-600"}>My appointments</NavLink>}
+          <nav className="hidden items-center gap-3 text-sm font-semibold sm:flex" aria-label="Main navigation">
+            <NavLink
+              to="/doctors"
+              className={({ isActive }) => `rounded-lg border px-4 py-2.5 transition ${isActive ? "border-brand-500 bg-brand-50 text-brand-700" : "border-slate-200 bg-white text-slate-700 hover:border-brand-500 hover:text-brand-600"}`}
+            >
+              Find a doctor
+            </NavLink>
+            <NavLink
+              to="/appointments"
+              className={({ isActive }) => `rounded-lg border px-4 py-2.5 transition ${isActive ? "border-brand-500 bg-brand-50 text-brand-700" : "border-slate-200 bg-white text-slate-700 hover:border-brand-500 hover:text-brand-600"}`}
+            >
+              My appointments
+            </NavLink>
           </nav>
           <div className="flex items-center gap-2">
             {user ? (
@@ -46,15 +56,25 @@ function Header() {
               </>
             ) : (
               <>
-                <Button variant="outline" className="px-3 sm:px-5" onClick={() => openAuth("login")}>Log in</Button>
+                <Button variant="outline" className="px-3 sm:px-5" onClick={() => openAuth("login")}>Login</Button>
                 <Button className="px-3 sm:px-5" onClick={() => openAuth("signup")}>Sign up</Button>
               </>
             )}
           </div>
         </div>
-        <nav className="flex items-center justify-center gap-8 border-t border-slate-100 py-2.5 text-xs font-semibold text-slate-600 sm:hidden" aria-label="Mobile navigation">
-          <NavLink to="/doctors">Find a doctor</NavLink>
-          {user && <NavLink to="/appointments">My appointments</NavLink>}
+        <nav className="flex items-center justify-center gap-2 border-t border-slate-100 py-2.5 text-xs font-semibold sm:hidden" aria-label="Mobile navigation">
+          <NavLink
+            to="/doctors"
+            className={({ isActive }) => `rounded-lg border px-3 py-2 ${isActive ? "border-brand-500 bg-brand-50 text-brand-700" : "border-slate-200 bg-white text-slate-700"}`}
+          >
+            Find a doctor
+          </NavLink>
+          <NavLink
+            to="/appointments"
+            className={({ isActive }) => `rounded-lg border px-3 py-2 ${isActive ? "border-brand-500 bg-brand-50 text-brand-700" : "border-slate-200 bg-white text-slate-700"}`}
+          >
+            My appointments
+          </NavLink>
         </nav>
       </div>
     </header>
@@ -78,6 +98,11 @@ export default function Layout({ children }) {
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
+      {import.meta.env.VITE_DEMO_MODE === "true" && (
+        <div className="bg-amber-50 px-4 py-2 text-center text-xs font-semibold text-amber-900" role="status">
+          Demo preview: no backend or database is connected. Changes are saved only in this browser.
+        </div>
+      )}
       <main className="flex-1">{children}</main>
       <Footer />
       {authDialog && (

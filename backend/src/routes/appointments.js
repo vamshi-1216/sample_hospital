@@ -21,7 +21,7 @@ router.post("/", requireAuth, asyncRoute(async (req, res) => {
       RETURNING id
     `, [req.session.userId, doctorId, date, time]);
     const appointment = await pool.query(`
-      SELECT a.id, a.appointment_date AS date, a.appointment_time AS time, a.status,
+      SELECT a.id, a.appointment_date::text AS date, a.appointment_time AS time, a.status,
              d.id AS doctor_id, d.name AS doctor_name, d.specialization
       FROM appointments a JOIN doctors d ON d.id = a.doctor_id
       WHERE a.id = $1 AND a.user_id = $2
@@ -40,7 +40,7 @@ router.post("/", requireAuth, asyncRoute(async (req, res) => {
 
 router.get("/", requireAuth, asyncRoute(async (req, res) => {
   const result = await pool.query(`
-    SELECT a.id, a.appointment_date AS date, a.appointment_time AS time, a.status,
+    SELECT a.id, a.appointment_date::text AS date, a.appointment_time AS time, a.status,
            d.id AS doctor_id, d.name AS doctor_name, d.specialization, d.photo
     FROM appointments a JOIN doctors d ON d.id = a.doctor_id
     WHERE a.user_id = $1

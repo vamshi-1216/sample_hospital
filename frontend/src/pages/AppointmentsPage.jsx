@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, formatDate } from "../api/client.js";
+import { api, formatDate, parseDateOnly } from "../api/client.js";
 import Button from "../components/Button.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -52,13 +52,14 @@ export default function AppointmentsPage() {
       ) : (
         <div className="space-y-3">
           {appointments.map((appointment) => {
-            const date = new Date(`${appointment.date}T00:00:00`);
+            const date = parseDateOnly(appointment.date);
+            const dateIsValid = !Number.isNaN(date.getTime());
             const active = appointment.status === "booked";
             return (
               <article key={appointment.id} className="grid grid-cols-[56px_1fr] items-center gap-4 rounded-2xl border border-slate-200 p-4 sm:grid-cols-[64px_1fr_auto] sm:p-5">
                 <div className="rounded-xl bg-brand-50 px-2 py-2 text-center text-[10px] font-bold text-brand-600">
-                  {date.toLocaleDateString(undefined, { month: "short" }).toUpperCase()}
-                  <strong className="mt-0.5 block text-xl">{date.getDate()}</strong>
+                  {dateIsValid ? date.toLocaleDateString(undefined, { month: "short" }).toUpperCase() : "DATE"}
+                  <strong className="mt-0.5 block text-xl">{dateIsValid ? date.getDate() : "--"}</strong>
                 </div>
                 <div>
                   <h2 className="font-display font-bold text-navy">{appointment.doctor_name}</h2>

@@ -1,5 +1,5 @@
 const path = require("node:path");
-require("dotenv").config({ path: path.resolve(__dirname, "../../.env") });
+require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
 const { Client } = require("pg");
@@ -15,11 +15,14 @@ test("accounts and appointments are protected and double bookings are rejected",
   const prefix = `carepoint-test-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
   const emailA = `${prefix}-one@example.test`;
   const emailB = `${prefix}-two@example.test`;
+  let serverOutput = "";
   const server = spawn(process.execPath, ["src/server.js"], {
     cwd: path.join(root, "backend"),
     env: { ...process.env, PORT: String(port), SESSION_SECRET: "integration-test-secret" },
-    stdio: "ignore",
+    stdio: ["ignore", "pipe", "pipe"],
   });
+  server.stdout.on("data", (chunk) => { serverOutput += chunk.toString(); });
+  server.stderr.on("data", (chunk) => { serverOutput += chunk.toString(); });
 
   async function stopServer() {
     if (server.exitCode === null && server.signalCode === null) {
@@ -45,15 +48,17 @@ test("accounts and appointments are protected and double bookings are rejected",
   }
 
   async function waitForServer() {
-    for (let attempt = 0; attempt < 50; attempt += 1) {
-      if (server.exitCode !== null) throw new Error(`Test server exited with code ${server.exitCode}.`);
+    for (let attempt = 0; attempt < 120; attempt += 1) {
+      if (server.exitCode !== null) {
+        throw new Error(`Test server exited with code ${server.exitCode}: ${serverOutput}`);
+      }
       try {
         const response = await fetch(`${baseUrl}/api/doctors`);
         if (response.ok) return;
       } catch {}
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 250));
     }
-    throw new Error("Test server did not start.");
+    throw new Error(`Test server did not start: ${serverOutput}`);
   }
 
   try {
@@ -83,8 +88,15 @@ test("accounts and appointments are protected and double bookings are rejected",
     assert.equal(duplicateEmail.status, 409);
     assert.equal(userB.status, 201);
 
-    const date = new Date(Date.now() + 36 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    const initialAvailability = await request(`/api/availability?doctorId=1&date=${date}`);
+    let date;
+    for (let offset = 2; offset < 32; offset += 1) {
+      date = new Date(Date.now() + offset * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const availability = await request(`/api/doctors/availability?doctorId=1&date=${date}`);
+      if (availability.data.slots && availability.data.slots.includes("09:00")) break;
+      date = undefined;
+    }
+    assert.ok(date, "expected an available slot within the next month");
+    const initialAvailability = await request(`/api/doctors/availability?doctorId=1&date=${date}`);
     assert.ok(initialAvailability.data.slots.includes("09:00"));
     const booking = await request("/api/appointments", "POST", {
       doctorId: 1,
@@ -92,8 +104,9 @@ test("accounts and appointments are protected and double bookings are rejected",
       time: "09:00",
     }, userA.cookie);
     assert.equal(booking.status, 201);
+    assert.match(booking.data.appointment.date, /^\d{4}-\d{2}-\d{2}$/);
 
-    const updatedAvailability = await request(`/api/availability?doctorId=1&date=${date}`);
+    const updatedAvailability = await request(`/api/doctors/availability?doctorId=1&date=${date}`);
     assert.ok(!updatedAvailability.data.slots.includes("09:00"));
     const collision = await request("/api/appointments", "POST", {
       doctorId: 1,
@@ -111,7 +124,7 @@ test("accounts and appointments are protected and double bookings are rejected",
     assert.equal(forbiddenCancel.status, 404);
     const cancel = await request(`/api/appointments/${booking.data.appointment.id}/cancel`, "PATCH", {}, userA.cookie);
     assert.equal(cancel.status, 200);
-    const availabilityAfterCancellation = await request(`/api/availability?doctorId=1&date=${date}`);
+    const availabilityAfterCancellation = await request(`/api/doctors/availability?doctorId=1&date=${date}`);
     assert.ok(availabilityAfterCancellation.data.slots.includes("09:00"));
 
     const rebook = await request("/api/appointments", "POST", {

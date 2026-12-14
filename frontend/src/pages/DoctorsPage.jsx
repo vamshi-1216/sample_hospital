@@ -38,7 +38,7 @@ export default function DoctorsPage() {
       openAuth("login", destination);
       return;
     }
-    navigate(destination);
+    navigate(destination.pathname, { state: destination.state });
   }
 
   return (
